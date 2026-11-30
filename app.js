@@ -164,6 +164,47 @@
     img.onerror = function () { i++; if (i < list.length) img.src = list[i]; else ph.classList.add('nofoto'); };
     img.src = list[0];
   }
+  // ---------- foto grande (si apre cliccando la foto del prodotto) ----------
+  var zoom = null;
+  function photoList(p, vi) {
+    var out = [sources(p, vi)], base = 'img/prodotti/' + p.id;
+    for (var k = 2; k <= (p.photos || 1); k++) out.push([base + '-' + k + '.jpg', base + '-' + k + '.png']);
+    return out;
+  }
+  function openZoom(p, vi, n, alt) {
+    if (!zoom) {
+      zoom = document.createElement('div'); zoom.className = 'zoom'; zoom.setAttribute('role', 'dialog'); zoom.setAttribute('aria-modal', 'true');
+      zoom.innerHTML = '<button type="button" class="z-x">✕</button><button type="button" class="z-prev">‹</button><img alt=""><button type="button" class="z-next">›</button><div class="z-n"></div>';
+      document.body.appendChild(zoom);
+      zoom.addEventListener('click', function (e) {
+        if (e.target.classList.contains('z-prev')) return zoomGo(-1);
+        if (e.target.classList.contains('z-next')) return zoomGo(1);
+        if (e.target.tagName !== 'IMG') closeZoom();   // clic fuori dalla foto o sulla X: chiude
+      });
+      document.addEventListener('keydown', function (e) {
+        if (!zoom || zoom.hidden) return;
+        if (e.key === 'Escape') closeZoom(); else if (e.key === 'ArrowLeft') zoomGo(-1); else if (e.key === 'ArrowRight') zoomGo(1);
+      });
+    }
+    zoom.list = photoList(p, vi); zoom.i = Math.min(Math.max(n, 1), zoom.list.length) - 1;
+    $('.z-x', zoom).setAttribute('aria-label', lang === 'en' ? 'Close' : 'Chiudi');
+    $('.z-prev', zoom).setAttribute('aria-label', lang === 'en' ? 'Previous photo' : 'Foto precedente');
+    $('.z-next', zoom).setAttribute('aria-label', lang === 'en' ? 'Next photo' : 'Foto successiva');
+    $('img', zoom).alt = alt || p.name;
+    var many = zoom.list.length > 1;
+    $('.z-prev', zoom).hidden = !many; $('.z-next', zoom).hidden = !many;
+    zoom.hidden = false; document.documentElement.style.overflow = 'hidden';
+    zoomShow(); $('.z-x', zoom).focus();
+  }
+  function zoomShow() {
+    var im = $('img', zoom), list = zoom.list[zoom.i], j = 0;
+    im.onerror = function () { j++; if (j < list.length) im.src = list[j]; };
+    im.src = list[0];
+    $('.z-n', zoom).textContent = zoom.list.length > 1 ? (zoom.i + 1) + ' / ' + zoom.list.length : '';
+  }
+  function zoomGo(d) { var L = zoom.list.length; if (L < 2) return; zoom.i = (zoom.i + d + L) % L; zoomShow(); }
+  function closeZoom() { zoom.hidden = true; document.documentElement.style.overflow = ''; $('img', zoom).removeAttribute('src'); }
+
   function setThumb(img, list) {
     var i = 0;
     img.onerror = function () { i++; if (i < list.length) img.src = list[i]; else img.style.display = 'none'; };
@@ -211,6 +252,9 @@
     var img = $('img', card), ph = $('.ph', card), price = $('.price', card);
     function upd() { price.textContent = money(p.options[oi].price); }
     upd(); setImg(img, ph, sources(p, vi));
+    var cur = 1;   // foto mostrata adesso (1 = principale)
+    img.style.cursor = 'zoom-in';
+    img.addEventListener('click', function () { if (!ph.classList.contains('nofoto')) openZoom(p, vi, cur, img.alt); });
     if (p.photos > 1) {   // piu' foto dello stesso prodotto: pallini sotto la foto
       var dots = document.createElement('div'); dots.className = 'dots';
       for (var di = 1; di <= p.photos; di++) dots.insertAdjacentHTML('beforeend', '<button type="button" aria-label="' + esc(t('photo')) + ' ' + di + '" aria-pressed="' + (di === 1) + '" data-ph="' + di + '"></button>');
@@ -218,12 +262,13 @@
       dots.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         var n = +b.getAttribute('data-ph'), base = 'img/prodotti/' + p.id;
+        cur = n;
         setImg(img, ph, n === 1 ? sources(p, vi) : [base + '-' + n + '.jpg', base + '-' + n + '.png']);
         $$('button', dots).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       });
     }
     var sv = $('.sel-v', card), so = $('.sel-o', card);
-    if (sv) sv.addEventListener('change', function () { vi = +sv.value; sync(); setImg(img, ph, sources(p, vi)); if (p.cat === 'tubini' && window.tubinoFx) setTimeout(function () { window.tubinoFx(img, ph); }, 60); });
+    if (sv) sv.addEventListener('change', function () { vi = +sv.value; cur = 1; sync(); setImg(img, ph, sources(p, vi)); if (p.cat === 'tubini' && window.tubinoFx) setTimeout(function () { window.tubinoFx(img, ph); }, 60); });
     if (so) so.addEventListener('change', function () { oi = +so.value; upd(); });
     var btn = $('.add', card);
     ph.setAttribute('data-sold', tx('soldout'));

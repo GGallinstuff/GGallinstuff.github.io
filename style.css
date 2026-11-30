@@ -364,3 +364,15 @@ h1, h2, h3, .logo, .btn, .add, .cart-btn, .price { font-weight: 800; }
 .dots button[aria-pressed="true"] { background: #fefefe; }
 .dots button:focus-visible { outline: 3px solid var(--acid); outline-offset: 2px; }
 .hero h1 em { background: url("img/sfondo-ano.png") center / auto 100% no-repeat; border-radius: 0; display: inline-block; line-height: 1; padding: .72em .27em; margin: -.4em 0; color: #fefefe; -webkit-text-stroke: .06em #0b0b0b; paint-order: stroke fill; text-shadow: 0 .05em 0 #0b0b0b; }
+/* foto grande: si apre cliccando la foto del prodotto */
+.zoom { position: fixed; inset: 0; z-index: 500; background: rgba(11,11,11,.92); display: flex; align-items: center; justify-content: center; padding: 56px 16px; }
+.zoom[hidden] { display: none; }
+.zoom img { max-width: min(100%, 1100px); max-height: 100%; object-fit: contain; border-radius: var(--r); background: #fefefe; cursor: default; }
+.zoom button { position: absolute; border: 0; cursor: pointer; background: #fefefe; color: #0b0b0b; font: 800 22px/1 var(--font); width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.zoom button[hidden] { display: none; }
+.zoom button:focus-visible { outline: 3px solid var(--acid); outline-offset: 3px; }
+.zoom .z-x { top: 14px; right: 14px; }
+.zoom .z-prev { left: 14px; top: 50%; transform: translateY(-50%); font-size: 30px; }
+.zoom .z-next { right: 14px; top: 50%; transform: translateY(-50%); font-size: 30px; }
+.zoom .z-n { pointer-events: none; position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; color: #fefefe; font-weight: 600; font-size: 14px; }
+@media (max-width: 600px) { .zoom { padding: 64px 8px; } .zoom .z-prev, .zoom .z-next { top: auto; bottom: 10px; transform: none; } .zoom .z-prev { left: 16px; } .zoom .z-next { right: 16px; } }
