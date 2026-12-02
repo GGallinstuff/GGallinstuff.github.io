@@ -419,11 +419,11 @@ pre.ph{background:#141414;border:1px solid #3a3a37;padding:10px;font-size:12px;c
     oapi('GET', '/admin/extra').then(function (j) { extras = j.extra || []; applyExtra(); render(); if (tab === 'new') renderNew(); })
       .catch(function (e) { setStat('Prodotti nuovi non letti: ' + e.message, true); });
   }
-  function blank() { return { id: '', idAuto: true, name: '', cat: (C.categories[0] || {}).id || '', sub: '', d0: '', d1: '', tags: '', letter: false, variants: '', options: [{ l0: '', l1: '', price: '', stk: '' }], src: '', edit: false }; }
+  function blank() { return { id: '', idAuto: true, name: '', cat: (C.categories[0] || {}).id || '', sub: '', d0: '', d1: '', tags: '', letter: false, variants: '', photos: '1', options: [{ l0: '', l1: '', price: '', stk: '' }], src: '', edit: false }; }
   function fromProduct(p, asEdit) {
     return {
       id: asEdit ? p.id : '', idAuto: !asEdit, name: asEdit ? p.name : '', cat: p.cat, sub: p.sub || '', d0: p.desc ? p.desc[0] : '', d1: p.desc ? p.desc[1] : '',
-      tags: (p.tags || []).join(', '), letter: !!p.letter,
+      tags: (p.tags || []).join(', '), letter: !!p.letter, photos: String(p.photos || 1),
       variants: (p.variants || []).map(function (v) { return v.it + (v.en && v.en !== v.it ? ' | ' + v.en : ''); }).join('\n'),
       options: p.options.map(function (o) { return { l0: o.l[0], l1: o.l[1], price: String(o.price).replace('.', ','), stk: o.stk ? String(o.stk) : '' }; }),
       src: asEdit ? '' : p.id, edit: !!asEdit
@@ -437,8 +437,10 @@ pre.ph{background:#141414;border:1px solid #3a3a37;padding:10px;font-size:12px;c
   function parseVariants() {
     return nf.variants.split('\n').map(function (l) { var a = l.split('|'); return { it: (a[0] || '').trim(), en: (a[1] || '').trim() }; }).filter(function (v) { return v.it; });
   }
+  function photoCount() { var n = Math.floor(Number(nf.photos)); return n >= 1 && n <= 6 ? n : 1; }
   function photoHint() {
     var id = nf.id || '(codice)', l = ['img/prodotti/' + id + '.jpg   (oppure .png)'];
+    for (var k = 2; k <= photoCount(); k++) l.push('img/prodotti/' + id + '-' + k + '.jpg');
     parseVariants().forEach(function (v) { l.push('img/prodotti/' + id + '-' + slug(v.it) + '.jpg   (variante ' + v.it + ')'); });
     return l.join('\n');
   }
@@ -448,7 +450,7 @@ pre.ph{background:#141414;border:1px solid #3a3a37;padding:10px;font-size:12px;c
     var h = '';
     if (nlast) {
       h += '<div class="okbox"><b>Salvato: ' + esc(nlast.name) + '</b><br>Ora carica le foto in <b>img\\prodotti</b> con questi nomi e pubblicale (git add, commit, push):<pre class="ph">' +
-        esc(['img/prodotti/' + nlast.id + '.jpg'].concat((nlast.variants || []).map(function (v) { return 'img/prodotti/' + nlast.id + '-' + slug(v.it) + '.jpg'; })).join('\n')) +
+        esc(['img/prodotti/' + nlast.id + '.jpg'].concat(Array.apply(null, Array(Math.max(0, (nlast.photos || 1) - 1))).map(function (x, i) { return 'img/prodotti/' + nlast.id + '-' + (i + 2) + '.jpg'; })).concat((nlast.variants || []).map(function (v) { return 'img/prodotti/' + nlast.id + '-' + slug(v.it) + '.jpg'; })).join('\n')) +
         '</pre>Sul sito compare entro circa un minuto, anche senza foto.</div>';
     }
     h += '<div class="lbl">' + (nf.edit ? 'Modifica prodotto' : 'Copia da un prodotto esistente') + '</div>';
@@ -473,6 +475,7 @@ pre.ph{background:#141414;border:1px solid #3a3a37;padding:10px;font-size:12px;c
       '<textarea id="nf-var" class="fld" style="margin:6px 0 12px;height:110px" placeholder="Rosso | Red">' + esc(nf.variants) + '</textarea>' +
       '<label class="lbl" for="nf-tags">Etichette (es. nuovo, riproposta)</label><input id="nf-tags" class="fld" value="' + esc(nf.tags) + '" style="margin:6px 0 12px">' +
       '<label class="rem"><input type="checkbox" id="nf-letter"' + (nf.letter ? ' checked' : '') + '> Si pu\u00f2 spedire in lettera</label>' +
+      '<label class="lbl" for="nf-photos">Quante foto ha il prodotto (da 1 a 6)</label><input id="nf-photos" class="fld" type="number" min="1" max="6" inputmode="numeric" value="' + esc(nf.photos) + '" style="margin:6px 0 12px">' +
       '<div class="lbl">Foto da caricare</div><pre class="ph" id="nphoto">' + esc(photoHint()) + '</pre>' +
       '<div class="errbox" id="nmsg" role="alert"></div>' +
       '<button type="button" class="btn lime" data-nsave="1">' + (nf.edit ? 'Salva modifiche' : 'Salva prodotto') + '</button>' +
@@ -497,6 +500,7 @@ pre.ph{background:#141414;border:1px solid #3a3a37;padding:10px;font-size:12px;c
     if (C.products.some(function (p) { return p.id === id && !(nf.edit && extras.some(function (x) { return x.id === id; })); })) throw new Error('Esiste gi\u00e0 un prodotto con questo codice: cambialo.');
     var p = { id: id, name: name, cat: nf.cat, letter: nf.letter, tags: nf.tags.split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean), options: [] };
     if (nf.sub) p.sub = nf.sub;
+    var ph = Math.floor(Number(nf.photos || 1)); if (!(ph >= 1 && ph <= 6)) throw new Error('Le foto devono essere da 1 a 6.'); if (ph > 1) p.photos = ph;
     if (nf.d0.trim() || nf.d1.trim()) p.desc = [nf.d0.trim() || nf.d1.trim(), nf.d1.trim() || nf.d0.trim()];
     var vs = parseVariants(), seen = {};
     vs.forEach(function (v) { if (v.it.indexOf('|') > -1) throw new Error('Nelle varianti non usare |.'); if (seen[v.it]) throw new Error('Variante doppia: ' + v.it); seen[v.it] = 1; });
@@ -548,6 +552,7 @@ pre.ph{background:#141414;border:1px solid #3a3a37;padding:10px;font-size:12px;c
     if (id === 'nf-id') { nf.id = el.value.toLowerCase(); nf.idAuto = false; return updPhoto(); }
     if (id === 'nf-d0') nf.d0 = el.value; if (id === 'nf-d1') nf.d1 = el.value; if (id === 'nf-tags') nf.tags = el.value;
     if (id === 'nf-var') { nf.variants = el.value; updPhoto(); }
+    if (id === 'nf-photos') { nf.photos = el.value; updPhoto(); }
     var o = el.getAttribute && el.getAttribute('data-o');
     if (o) { var a = o.split(':'); nf.options[+a[0]][a[1]] = el.value; }
   });
