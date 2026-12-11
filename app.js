@@ -229,7 +229,7 @@
   function badgeFor(p) {
     var h = (p.tags || []).map(function (x) {
       if (x === 'riproposte') x = 'riproposta';
-      var lab = T[lang]['tag_' + x] || T.it['tag_' + x]; if (!lab) return '';
+      var lab = T[lang]['tag_' + x] || T.it['tag_' + x] || (x.charAt(0).toUpperCase() + x.slice(1)).replace(/-/g, ' '); if (!x) return '';
       return '<span class="badge' + (x === 'riproposta' ? ' again' : x === 'nuovo' ? '' : ' alt') + '">' + esc(lab) + '</span>';
     }).join('');
     return h ? '<div class="badges">' + h + '</div>' : '';
