@@ -11,7 +11,7 @@
     it: {
       announce: 'Spedizione gratis in Italia da 85€ · Ordine minimo 5€',
       nav_shop: 'Shop', nav_ship: 'Spedizioni', nav_custom: 'Rivenditori', nav_about: 'Chi siamo', nav_contact: 'Contatti',
-      cart: 'Carrello', hero_sub: 'Ano_da_Giardino', slogan: '“L’oggetto inutile di cui hai bisogno”', cta_box: 'Adotta un Ano', cta_shop: 'Vai allo shop',
+      cart: 'Carrello', hero_sub: 'Ano_da_Giardino', slogan: '“L’oggetto inutile di cui hai bisogno”', cta_box: 'Adotta un Ano', cta_shop: 'Scemo chi clicca',
       ship_title: 'Spedizioni',
       ship_1: 'Italia: InPost al locker (5,50€) o BRT Express a domicilio (7,50€).',
       ship_2: 'Estero: pacco con corriere, 10€.',
