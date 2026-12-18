@@ -11,7 +11,7 @@ window.CATALOG = {
     "price": 5.5
    },
    "brt": {
-    "price": 7.5,
+    "price": 6.5,
     "label": "BRT Express"
    },
    "abroad": {
