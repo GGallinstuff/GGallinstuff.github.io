@@ -13,7 +13,7 @@
       nav_shop: 'Shop', nav_ship: 'Spedizioni', nav_custom: 'Rivenditori', nav_about: 'Chi siamo', nav_contact: 'Contatti',
       cart: 'Carrello', hero_sub: 'Ano_da_Giardino', slogan: '“L’oggetto inutile di cui hai bisogno”', cta_box: 'Adotta un Ano', cta_shop: 'Scemo chi clicca',
       ship_title: 'Spedizioni',
-      ship_1: 'Italia: InPost al locker (5,50€) o BRT Express a domicilio (7,50€).',
+      ship_1: 'Italia: InPost al locker (5,50€) o BRT Express a domicilio (6,50€).',
       ship_2: 'Estero: pacco con corriere, 10€.',
       ship_3: 'Spedizione gratis in Italia sopra gli 85€.', ship_4: 'Ordine minimo 5€.',
       ship_5: 'Prepariamo l’ordine in 1-2 giorni e lo consegniamo al corriere entro 1 giorno.',
